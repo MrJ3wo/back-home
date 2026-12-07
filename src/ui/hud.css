@@ -1,0 +1,475 @@
+/*
+ * Back Home — oyun içi HUD.
+ * Dil menülerle aynı: krem kâğıt etiketler, kraft kenar, dikiş çizgisi, kalın gölge.
+ * Turuncu yalnız toplanabilirlere (parça/kaynak/kristal), turkuaz tamamlanmış/hazır durumlara, kırmızı tehlikeye ayrılmıştır.
+ */
+.hud {
+  --paper: #f0e2c8;
+  --paper-hi: #f6ecd4;
+  --edge: #6b4a2f;
+  --ink: #3a2615;
+  --stitch: #b8895a;
+  --orange: #f2762e;
+  --teal: #2fb8a8;
+  --red: #d8403a;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.hud.off {
+  visibility: hidden;
+}
+.hud *,
+.hud *::before,
+.hud *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- ortak kâğıt etiket ---------- */
+.hud-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 12px;
+  background: var(--paper);
+  border: 3px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(8, 8, 26, 0.5);
+}
+.hud-card::before {
+  /* dikiş */
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed var(--stitch);
+  border-radius: 8px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.hud-ttl {
+  font: 600 15px/1 'Baloo 2', system-ui, sans-serif;
+  color: var(--edge);
+}
+.hud svg {
+  display: block;
+  flex: none;
+}
+
+/* ---------- üst sol: sayaç / yakıt / hedef ---------- */
+.hud-tl {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(380px, 60vw);
+}
+.hud-pips {
+  display: flex;
+  gap: 5px;
+}
+.hud-pip {
+  width: 20px;
+  height: 20px;
+}
+.hud-seg {
+  width: 54px;
+  height: 16px;
+  box-sizing: border-box;
+  background: rgba(58, 38, 21, 0.12);
+  border: 2.5px solid var(--edge);
+  border-radius: 9px;
+  transition: background-color 0.3s;
+}
+.hud-seg.on {
+  background: var(--teal);
+}
+.hud-sep {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px 0;
+  background: repeating-linear-gradient(var(--stitch) 0 4px, transparent 4px 7px);
+}
+.hud-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 22px/1 'Baloo 2', system-ui, sans-serif;
+}
+.hud-chip svg {
+  width: 22px;
+  height: 22px;
+}
+.hud-chip.pop {
+  animation: hudpop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.hud-goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 14px 8px 10px;
+  font-size: 17px;
+  line-height: 1.2;
+  background: rgba(240, 226, 200, 0.94);
+  border: 2.5px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 rgba(8, 8, 26, 0.45);
+}
+.hud-goal svg {
+  width: 16px;
+  height: 20px;
+  margin-top: 1px;
+}
+.hud-goal b {
+  font: 700 17px/1.2 'Baloo 2', system-ui, sans-serif;
+  color: #1f7f74;
+  margin-right: 5px;
+}
+
+/* yakıt */
+.hud-cells {
+  display: flex;
+  gap: 3px;
+}
+.hud-cell {
+  width: 13px;
+  height: 22px;
+  background: rgba(58, 38, 21, 0.14);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  transition: background 0.2s, transform 0.2s;
+}
+.hud-cell.on {
+  background: linear-gradient(180deg, #ffa05a, var(--orange));
+}
+.hud-fuel.low .hud-cell.on {
+  background: var(--red);
+  animation: hudblink 0.6s ease-in-out infinite alternate;
+}
+.hud-fuel.pop {
+  animation: hudpop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* ısı */
+.hud-heat .hud-bar {
+  width: 120px;
+}
+.hud-heat .hud-bar i {
+  background: linear-gradient(90deg, #f2c14e, var(--orange));
+  transition: width 0.1s linear;
+}
+.hud-heat.hot .hud-bar i {
+  background: var(--red);
+}
+.hud-heat.locked {
+  animation: hudblink 0.5s ease-in-out infinite alternate;
+}
+.hud-heat.locked .hud-bar i {
+  background: var(--red);
+}
+
+/* süre (hız yarışı) */
+.hud .sr {
+  display: none;
+}
+.hud.flight.speedrun .sr {
+  display: flex;
+}
+.hud.speedrun .hud-goal {
+  display: none;
+}
+.hud-time {
+  font: 700 26px/1 'Baloo 2', system-ui, sans-serif;
+  min-width: 4.6em;
+}
+
+/* ---------- üst orta: evre ---------- */
+.hud-tc {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 22px 9px;
+  text-align: center;
+}
+.hud-tc .name {
+  font: 700 22px/1 'Baloo 2', system-ui, sans-serif;
+}
+.hud-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.hud-dots i {
+  width: 18px;
+  height: 6px;
+  background: rgba(58, 38, 21, 0.2);
+  border-radius: 3px;
+  transition: background 0.4s;
+}
+.hud-dots i.done {
+  background: var(--edge);
+}
+.hud-dots i.cur {
+  background: var(--teal);
+}
+
+/* ---------- üst sağ: canlar ---------- */
+.hud-tr {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  gap: 6px;
+  padding: 9px 14px;
+}
+.hud-heart {
+  width: 26px;
+  height: 24px;
+}
+.hud-heart path {
+  fill: var(--red);
+  stroke: #8f1f1a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: fill 0.3s;
+}
+.hud-heart.lost path {
+  fill: rgba(58, 38, 21, 0.14);
+  stroke: var(--edge);
+}
+.hud-tr.hurt {
+  animation: hudshake 0.5s;
+}
+
+/* ---------- alt orta: atılma + ipucu ---------- */
+.hud-bc {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 10px;
+  padding: 7px 16px 7px 10px;
+  white-space: nowrap;
+}
+.hud kbd {
+  font: 400 17px/1 'Patrick Hand', cursive;
+  padding: 3px 10px 4px;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 2px solid var(--edge);
+  border-bottom-width: 4px;
+  border-radius: 7px;
+}
+.hud-dash-lbl {
+  font-size: 17px;
+}
+.hud-bar {
+  width: 96px;
+  height: 12px;
+  background: rgba(58, 38, 21, 0.16);
+  border: 2px solid var(--edge);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.hud-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--stitch);
+  border-radius: 4px;
+}
+.hud-dpips {
+  display: flex;
+  gap: 6px;
+}
+.hud-dseg {
+  width: 46px;
+  height: 12px;
+  background: rgba(58, 38, 21, 0.16);
+  border: 2px solid var(--edge);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.hud-dseg i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--stitch);
+  border-radius: 4px;
+}
+.hud-dseg.full i {
+  background: var(--teal);
+}
+.hud-bc.ready .hud-bar i {
+  background: var(--teal);
+}
+.hud-bc.ready {
+  animation: hudready 0.5s ease-out;
+}
+.hud-hint {
+  position: absolute;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, 90vw);
+  padding: 9px 20px;
+  font-size: 20px;
+  text-align: center;
+  background: var(--paper);
+  border: 3px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(8, 8, 26, 0.5);
+  white-space: pre-line;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.hud-hint.on {
+  opacity: 1;
+}
+
+/* ---------- bildirim (toast) ---------- */
+.hud-toast {
+  position: absolute;
+  top: 88px; /* evre etiketinin hemen altı; uyarı bandı (Warning) bunun altında durur */
+  left: 50%;
+  transform: translateX(-50%) scale(0.92);
+  min-width: 220px;
+  max-width: min(560px, 90vw);
+  padding: 12px 30px 12px;
+  text-align: center;
+  background: var(--paper);
+  border: 3px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 6px 0 rgba(8, 8, 26, 0.5);
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.hud-toast::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed var(--stitch);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.hud-toast.on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+.hud-toast .t1 {
+  font: 700 24px/1.1 'Baloo 2', system-ui, sans-serif;
+}
+.hud-toast .t2 {
+  margin-top: 4px;
+  font-size: 21px;
+  line-height: 1.25;
+  white-space: pre-line;
+}
+
+/* ---------- not (mektup) ---------- */
+.hud-note {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(440px, 88vw);
+  padding: 34px 34px 28px;
+  font-size: 22px;
+  line-height: 1.5;
+  white-space: pre-line;
+  background: var(--paper-hi);
+  border: 3px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 7px 9px 0 rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%) rotate(-1deg) scale(0.94);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+  background-image: repeating-linear-gradient(transparent 0 32px, rgba(107, 74, 47, 0.13) 32px 33px);
+}
+.hud-note.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-1deg) scale(1);
+}
+.hud-note::before {
+  /* bant */
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(2deg);
+  background: rgba(47, 184, 168, 0.55);
+  border-left: 2px dashed rgba(255, 255, 255, 0.5);
+  border-right: 2px dashed rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- mod: keşif / uçuş ---------- */
+.hud .fl {
+  display: none;
+}
+.hud.flight .fl {
+  display: flex;
+}
+.hud.flight .ex {
+  display: none;
+}
+
+@keyframes hudpop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes hudblink {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+@keyframes hudshake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes hudready {
+  0% { box-shadow: 0 4px 0 rgba(8, 8, 26, 0.5), 0 0 0 0 rgba(47, 184, 168, 0.8); }
+  100% { box-shadow: 0 4px 0 rgba(8, 8, 26, 0.5), 0 0 0 14px rgba(47, 184, 168, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud *,
+  .hud-toast,
+  .hud-note {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}
+@media (max-width: 640px) {
+  .hud-goal {
+    font-size: 15px;
+  }
+  .hud-tc .name {
+    font-size: 18px;
+  }
+}
+
+/* tehlike bildirimi (ör. motor aşırı ısındı): kırmızımsı kâğıt */
+.hud-toast.danger {
+  background: #f4d2c6;
+  border-color: #8f1f1a;
+  color: #5a1410;
+}
+.hud-toast.danger::before {
+  border-color: #d8403a;
+}
+.hud-toast.danger .t1 {
+  color: #a3241d;
+}
