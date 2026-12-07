@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "Karadelikten sonra eve dönüş: tarayıcıda çalışan, şiddet içermeyen karton / low-poly keşif ve uzay uçuşu oyunu.",
+  "homepage": "https://backhome-game.vercel.app",
   "keywords": ["game", "threejs", "typescript", "vite", "webgl", "low-poly"],
   "repository": {
     "type": "git",

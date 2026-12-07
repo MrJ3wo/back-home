@@ -5,6 +5,11 @@
 <p align="center"><b>Kayıp bir gemi, yarım kalmış bir yolculuk.</b></p>
 
 <p align="center">
+  <a href="https://backhome-game.vercel.app"><b>▶ Tarayıcıda oyna</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MrJ3wo/back-home/actions/workflows/ci.yml"><img src="https://github.com/MrJ3wo/back-home/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Three.js-0.187-black?logo=threedotjs" alt="Three.js">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white" alt="Vite">
