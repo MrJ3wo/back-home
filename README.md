@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-green" alt="MIT lisansı"></a>
 </p>
 
-https://github.com/user-attachments/assets/15538c1e-bed5-44f6-9f3b-b95d21332680
+https://github.com/user-attachments/assets/745af99d-4112-443c-9db9-ddde8df437d9
 
 Rutin bir Mars görevi, bir karadelikle yarıda kalır. Astronot, Dünya'dan çok uzakta, tanımadığı bir galaksinin gezegeninde, kendi gemisinin enkazı yanında uyanır. Keşfe çıktığında yıllar önce kaybolmuş başka bir astronotun gemisini ve geride bıraktığı veda notunu bulur. O gemiden topladığı parçalarla kendi gemisini onarır ve hem kendisinin hem de onun yarım kalan yolculuğunu tamamlamak için eve doğru yola çıkar.
 
